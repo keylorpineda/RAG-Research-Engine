@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-11-30
+
+### Changed
+
+- Python dependencies: fastapi 0.165.0, sqlalchemy 2.1.9, pydantic 2.14.4, httpx 0.29.0,
+  pdfplumber 0.11.11, python-multipart 0.0.34, fastembed 0.9.1, plus mypy, pytest and ruff
+  (#100).
+- Web dependencies: Angular 22.3.0, angular-eslint 22.8.0, eslint 10.15.0, prettier 3.10.1,
+  typescript-eslint 8.73.0, vitest 5.1.1 (#100).
+- Dependabot proposes only patch releases of the Python base image. Python 3.15 is held back:
+  it is a release candidate, and onnxruntime and pyyaml have no 3.15 wheels yet (#100).
+
 ## [2.3.0] - 2026-10-23
 
 ### Added
@@ -190,7 +202,8 @@ python -m app.worker      # start at least one worker
 First prototype: FastAPI, Postgres with JSONB vectors, Cohere embeddings, Groq answers and the
 CustomTkinter desktop client.
 
-[Unreleased]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.0...develop
+[Unreleased]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.1...develop
+[2.3.1]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.2.3...v2.3.0
 [2.2.3]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.2.2...v2.2.3
 [2.2.2]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.2.1...v2.2.2
