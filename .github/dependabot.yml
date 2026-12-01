@@ -35,6 +35,11 @@ updates:
     schedule:
       interval: monthly
     labels: ['type: dependencies']
+    # The Python version is chosen on purpose (pyproject, CI, every wheel the image installs):
+    # only patch releases of the same minor version come from here.
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
     commit-message:
       prefix: chore
       include: scope
