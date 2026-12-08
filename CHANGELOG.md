@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-07
+
+### Changed
+
+- Python dependencies: fastapi 0.165.1, sqlalchemy 2.1.10, pydantic-settings 2.16.4 (#107).
+- Web dependencies: Angular 22.3.2, eslint 10.16.0, prettier 3.10.2, typescript-eslint 8.74.0,
+  vitest 5.1.2, and jsdom 31 for the web tests (#107).
+
 ## [2.3.1] - 2026-11-30
 
 ### Changed
@@ -202,7 +210,8 @@ python -m app.worker      # start at least one worker
 First prototype: FastAPI, Postgres with JSONB vectors, Cohere embeddings, Groq answers and the
 CustomTkinter desktop client.
 
-[Unreleased]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.1...develop
+[Unreleased]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.2...develop
+[2.3.2]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.1...v2.3.2
 [2.3.1]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.2.3...v2.3.0
 [2.2.3]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.2.2...v2.2.3
