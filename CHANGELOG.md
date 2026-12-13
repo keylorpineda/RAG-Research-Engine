@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The answer view shows the best match and the minimum needed to answer as large figures;
+  passages keep their layout without reStructuredText marks, uncited ones start collapsed,
+  and the rerank score is in the legend.
+- The refusal card has a larger gauge and, when uploads are off, offers the Library instead of
+  adding a document.
+
+### Fixed
+
+- Fenced code blocks and double backticks in answers no longer show as literal backticks.
+
 ## [2.3.2] - 2026-12-07
 
 ### Changed

@@ -19,6 +19,9 @@ import { Inline, parseAnswer } from './answer-format';
         @case ('p') {
           <p><ng-container *ngTemplateOutlet="inlines; context: { $implicit: block.inlines }" /></p>
         }
+        @case ('pre') {
+          <pre><code>{{ block.code }}</code></pre>
+        }
         @case ('ul') {
           <ul>
             @for (item of block.items; track $index) {
@@ -82,6 +85,7 @@ import { Inline, parseAnswer } from './answer-format';
       line-height: 1.75;
     }
     p,
+    pre,
     ul,
     ol {
       margin: 0 0 0.8em;
@@ -98,6 +102,17 @@ import { Inline, parseAnswer } from './answer-format';
       border-radius: 6px;
       background: var(--code);
       font-size: 15px;
+    }
+    pre {
+      overflow-x: auto;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-m);
+      background: var(--code);
+      font-family: var(--font-mono);
+    }
+    pre code {
+      padding: 0;
+      background: transparent;
     }
     .chip {
       display: inline-grid;

@@ -48,6 +48,19 @@ describe('AbstainCard', () => {
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(root.querySelectorAll('app-passage-card')).toHaveLength(2);
+    expect(root.querySelectorAll('app-passage-card p')).toHaveLength(2);
+  });
+
+  it('offers to browse the library when uploads are disabled', () => {
+    const fixture = render('insufficient_evidence');
+    const root = fixture.nativeElement as HTMLElement;
+    const link = root.querySelector('a');
+    expect(link?.textContent?.trim()).toBe('Add a document');
+
+    fixture.componentRef.setInput('uploadsEnabled', false);
+    fixture.detectChanges();
+    expect(link?.textContent?.trim()).toBe('Browse the Library');
+    expect(link?.getAttribute('href')).toBe('/library');
   });
 
   it('asks the page to focus the question box on rephrase', () => {

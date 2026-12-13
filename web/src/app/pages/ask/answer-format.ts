@@ -11,11 +11,16 @@ export type Inline =
   | { kind: 'em'; value: string }
   | { kind: 'cite'; n: number };
 
-export type Block = { kind: 'p'; inlines: Inline[] } | { kind: 'ul' | 'ol'; items: Inline[][] };
+export type Block =
+  | { kind: 'p'; inlines: Inline[] }
+  | { kind: 'ul' | 'ol'; items: Inline[][] }
+  | { kind: 'pre'; code: string };
 
-const INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*|\[(\d+(?:\s*,\s*\d+)*)\]/g;
+const INLINE =
+  /```([^`\n]+)```|``([^`\n]+)``|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*|\[(\d+(?:\s*,\s*\d+)*)\]/g;
 const BULLET = /^\s*[-*•]\s+/;
 const NUMBERED = /^\s*\d+[.)]\s+/;
+const CITATIONS_ONLY = /^(?:\s*\[\d+(?:\s*,\s*\d+)*\])+\s*$/;
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
@@ -23,7 +28,8 @@ export function parseInline(text: string): Inline[] {
   for (const match of text.matchAll(INLINE)) {
     const index = match.index ?? 0;
     if (index > last) out.push({ kind: 'text', value: text.slice(last, index) });
-    const [, code, strong, em, cites] = match;
+    const [, tripleCode, doubleCode, singleCode, strong, em, cites] = match;
+    const code = tripleCode ?? doubleCode ?? singleCode;
     if (code !== undefined) out.push({ kind: 'code', value: code });
     else if (strong !== undefined) out.push({ kind: 'strong', value: strong });
     else if (em !== undefined) out.push({ kind: 'em', value: em });
@@ -34,6 +40,16 @@ export function parseInline(text: string): Inline[] {
   return out;
 }
 
+/** A line holding only citations belongs to the paragraph before it, not on its own. */
+function addParagraph(blocks: Block[], text: string): void {
+  const previous = blocks.at(-1);
+  if (previous?.kind === 'p' && CITATIONS_ONLY.test(text)) {
+    previous.inlines.push({ kind: 'text', value: ' ' }, ...parseInline(text.trim()));
+    return;
+  }
+  blocks.push({ kind: 'p', inlines: parseInline(text) });
+}
+
 export function parseAnswer(answer: string): Block[] {
   const blocks: Block[] = [];
   // Consecutive plain lines join into one paragraph; consecutive list lines into one list.
@@ -41,13 +57,25 @@ export function parseAnswer(answer: string): Block[] {
   let list: Extract<Block, { kind: 'ul' | 'ol' }> | null = null;
 
   const close = () => {
-    if (paragraph.length) blocks.push({ kind: 'p', inlines: parseInline(paragraph.join(' ')) });
+    if (paragraph.length) addParagraph(blocks, paragraph.join(' '));
     if (list) blocks.push(list);
     paragraph = [];
     list = null;
   };
 
-  for (const line of answer.trim().split('\n')) {
+  const lines = answer.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i];
+    if (/^\s*```[^\s`]*\s*$/.test(line)) {
+      close();
+      const code: string[] = [];
+      i++;
+      while (i < lines.length && !/^\s*```(?!`)/.test(lines[i])) {
+        code.push(lines[i++]);
+      }
+      blocks.push({ kind: 'pre', code: code.join('\n') });
+      line = lines[i]?.replace(/^\s*```/, '') ?? '';
+    }
     if (!line.trim()) {
       close(); // a blank line ends the block
       continue;

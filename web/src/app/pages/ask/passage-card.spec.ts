@@ -22,7 +22,36 @@ describe('PassageCard', () => {
   });
 
   it('falls back to the chunk number for window chunks', () => {
-    expect(render(2).querySelector('.chunk')?.textContent?.trim()).toBe('§ 4');
+    expect(render(2).querySelector('.chunk')?.textContent?.trim()).toBe('chunk 4');
+  });
+
+  it('collapses only uncited passages when enabled and toggles the text and scores', () => {
+    TestBed.inject(I18nService).setLang('en');
+    const fixture = TestBed.createComponent(PassageCard);
+    fixture.componentRef.setInput('ref', ref(2, false));
+    fixture.componentRef.setInput('collapseUncited', true);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const toggle = root.querySelector<HTMLButtonElement>('button')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.textContent).toContain('not cited');
+    expect(root.querySelector('p')).toBeNull();
+    expect(root.querySelector('.scores')).toBeNull();
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('p')).not.toBeNull();
+    expect(root.querySelector('.scores')).not.toBeNull();
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fixture.componentRef.setInput('ref', ref(2));
+    fixture.detectChanges();
+    expect(root.querySelector('button')).toBeNull();
+    expect(root.querySelector('p')).not.toBeNull();
   });
 
   it('is a focus target named after its source', () => {
