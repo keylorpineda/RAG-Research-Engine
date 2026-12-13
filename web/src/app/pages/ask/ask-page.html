@@ -170,7 +170,12 @@
           </aside>
         </div>
       } @else {
-        <app-abstain-card [response]="r" [question]="store.asked()" (rephrase)="rephrase()" />
+        <app-abstain-card
+          [response]="r"
+          [question]="store.asked()"
+          [uploadsEnabled]="store.uploadsEnabled()"
+          (rephrase)="rephrase()"
+        />
       }
     }
   }

@@ -16,7 +16,7 @@ function point(value: number, radius: number): { x: number; y: number } {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'img', '[attr.aria-label]': 'label()' },
   template: `
-    <svg width="240" height="180" viewBox="0 -10 240 180" aria-hidden="true">
+    <svg width="312" height="234" viewBox="0 -10 240 180" aria-hidden="true">
       <path class="track" d="M30 120 A90 90 0 0 1 210 120" />
       <path
         class="arc"
@@ -46,6 +46,11 @@ function point(value: number, radius: number): { x: number; y: number } {
   styles: `
     :host {
       display: inline-flex;
+      max-width: 100%;
+    }
+    svg {
+      max-width: 100%;
+      height: auto;
     }
     text {
       font-family: var(--font-mono);
