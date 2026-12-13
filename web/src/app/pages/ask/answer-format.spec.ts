@@ -38,6 +38,50 @@ describe('answer format', () => {
     ]);
   });
 
+  it('keeps fenced code literal and parses text after the closing fence', () => {
+    expect(
+      parseAnswer(
+        'Example:\n```python\nasync def f(db):\n    pass  # [1]\n\n    return db\n``` [3]',
+      ),
+    ).toEqual([
+      { kind: 'p', inlines: [{ kind: 'text', value: 'Example:' }] },
+      { kind: 'pre', code: 'async def f(db):\n    pass  # [1]\n\n    return db' },
+      { kind: 'p', inlines: [{ kind: 'cite', n: 3 }] },
+    ]);
+  });
+
+  it('keeps an unclosed fence through the end of the answer', () => {
+    expect(parseAnswer('```\r\n    x  \r\n')).toEqual([{ kind: 'pre', code: '    x  \n' }]);
+  });
+
+  it('reads double backticks as inline code', () => {
+    expect(parseInline('the ``async def`` syntax')).toEqual([
+      { kind: 'text', value: 'the ' },
+      { kind: 'code', value: 'async def' },
+      { kind: 'text', value: ' syntax' },
+    ]);
+  });
+
+  it('keeps a citations-only line with the paragraph before it', () => {
+    expect(parseAnswer('It suspends.\n\n[3][4]')).toEqual([
+      {
+        kind: 'p',
+        inlines: [
+          { kind: 'text', value: 'It suspends.' },
+          { kind: 'text', value: ' ' },
+          { kind: 'cite', n: 3 },
+          { kind: 'cite', n: 4 },
+        ],
+      },
+    ]);
+  });
+
+  it('treats a one-line triple-backtick span as inline code', () => {
+    expect(parseAnswer('```x```')).toEqual([
+      { kind: 'p', inlines: [{ kind: 'code', value: 'x' }] },
+    ]);
+  });
+
   it('groups paragraphs and bullet or numbered lists', () => {
     const blocks = parseAnswer(
       'First line\ncontinues [1].\n\nSteps:\n1. one [2]\n2. two\n- a\n- b',

@@ -31,6 +31,7 @@ export class AskStore {
   readonly active = signal<number | null>(null);
   /** Remaining questions under the server's daily demo cap; null when there is none. */
   readonly questionsLeft = signal<number | null>(null);
+  readonly uploadsEnabled = signal(true);
   /** What the library holds; only loaded when uploads are off, as on the public demo. */
   readonly library = signal<LibrarySummary | null>(null);
 
@@ -39,6 +40,9 @@ export class AskStore {
     return q.length > 0 && q.length <= MAX_QUESTION;
   });
   readonly citedCount = computed(() => this.response()?.refs.filter((r) => r.cited).length ?? 0);
+  readonly hasRerank = computed(
+    () => this.response()?.refs.some((r) => r.rerankScore !== null) ?? false,
+  );
   readonly maxLexical = computed(() =>
     Math.max(0, ...(this.response()?.refs ?? []).map((r) => r.lexicalScore ?? 0)),
   );
@@ -51,7 +55,8 @@ export class AskStore {
     this.api.health().subscribe({
       next: (health) => {
         this.questionsLeft.set(health.questionsLeftToday ?? null);
-        if (health.uploadsEnabled === false && !this.library()) this.loadLibrary();
+        this.uploadsEnabled.set(health.uploadsEnabled !== false);
+        if (!this.uploadsEnabled() && !this.library()) this.loadLibrary();
       },
       error: () => undefined,
     });

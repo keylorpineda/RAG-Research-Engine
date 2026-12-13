@@ -61,7 +61,7 @@ export function isOverviewQuestion(question: string): boolean {
             {{ t().rephrase }}
           </button>
           <a class="ghost" routerLink="/library">
-            {{ overview() ? t().browseLibrary : t().addDocument }}
+            {{ overview() || !uploadsEnabled() ? t().browseLibrary : t().addDocument }}
           </a>
           @if (r.refs.length) {
             <button
@@ -94,115 +94,7 @@ export function isOverviewQuestion(question: string): boolean {
       </div>
     }
   `,
-  styles: `
-    :host {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-    }
-    .card {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-5) var(--space-6);
-      padding: 32px;
-      background: var(--surface);
-      border: 1px solid var(--rose-line);
-      border-radius: 22px;
-      animation: rise 500ms var(--ease) both;
-    }
-    app-gauge,
-    app-illustration {
-      flex: none;
-      margin: 0 auto;
-    }
-    .copy {
-      flex: 999 1 340px;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-    }
-    .badge {
-      align-self: flex-start;
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-      background: var(--rose-bg);
-      color: var(--rose-fg);
-      font-size: 12px;
-      font-weight: 600;
-    }
-    h2 {
-      font-size: clamp(26px, 3.4vw, 34px);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-    p {
-      margin: 0;
-      color: var(--soft);
-      font-size: 16px;
-    }
-    p.overview {
-      color: var(--text);
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-    .actions > * {
-      height: var(--target);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border-radius: var(--radius-m);
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .primary {
-      padding: 0 18px;
-      border: 0;
-      background: var(--accent);
-      color: var(--on-accent);
-    }
-    .ghost {
-      padding: 0 var(--space-4);
-      border: 1px solid var(--line);
-      color: var(--text);
-    }
-    .ghost:hover {
-      background: var(--raised);
-    }
-    .link {
-      padding: 0 var(--space-2);
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .link:hover {
-      color: var(--text);
-    }
-    .link svg {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: transform 250ms var(--ease);
-    }
-    .link svg.open {
-      transform: rotate(180deg);
-    }
-    .closest {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-      gap: 10px;
-      animation: rise 400ms var(--ease) both;
-    }
-  `,
+  styleUrl: './abstain-card.css',
 })
 export class AbstainCard {
   protected readonly i18n = inject(I18nService);
@@ -211,6 +103,7 @@ export class AbstainCard {
   readonly response = input.required<QueryResponse>();
   /** The question that was asked, to recognize requests for an overview of the library. */
   readonly question = input('');
+  readonly uploadsEnabled = input(true);
   readonly rephrase = output();
 
   protected readonly expanded = signal(false);

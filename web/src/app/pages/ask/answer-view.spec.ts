@@ -26,6 +26,17 @@ describe('AnswerView', () => {
     expect(root.querySelector('code')?.textContent).toBe('async def');
   });
 
+  it('renders a code block and opens the passage cited after it', () => {
+    const fixture = render('```python\nasync def f(db):\n    pass\n``` [2]');
+    const root = fixture.nativeElement as HTMLElement;
+    const opened: number[] = [];
+    fixture.componentInstance.open.subscribe((n) => opened.push(n));
+
+    expect(root.querySelector('pre code')?.textContent).toBe('async def f(db):\n    pass');
+    root.querySelector<HTMLButtonElement>('.chip')!.click();
+    expect(opened).toEqual([2]);
+  });
+
   it('keeps text spacing exactly as written', () => {
     const root = render('Use `x`, then y [1].').nativeElement as HTMLElement;
     expect(root.textContent?.replace(/\s+/g, ' ').trim()).toBe('Use x, then y 1 .');
