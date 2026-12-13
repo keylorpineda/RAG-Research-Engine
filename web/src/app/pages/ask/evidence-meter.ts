@@ -2,37 +2,57 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 
 import { I18nService } from '../../core/i18n/i18n.service';
 
-/** Best similarity as a bar, with the threshold τ marked on it. */
+/** Best similarity and the minimum score required to answer. */
 @Component({
   selector: 'app-evidence-meter',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="label">{{ i18n.t().ask.evidence }}</span>
+    <div class="summary" aria-hidden="true">
+      <span class="match">
+        <strong>{{ i18n.decimal(best()) }}</strong>
+        {{ i18n.t().ask.bestMatch }}
+      </span>
+      <span class="minimum">
+        {{ i18n.t().ask.minimumToAnswer }}
+        <strong>{{ i18n.decimal(min()) }}</strong>
+      </span>
+    </div>
     <span class="track" role="img" [attr.aria-label]="description()">
       <span class="fill" [style.transform]="'scaleX(' + clamp(best()) + ')'"></span>
       <span class="tau" [style.left.%]="clamp(min()) * 100"></span>
-      <span class="tau-label" [style.left.%]="clamp(min()) * 100" aria-hidden="true">τ</span>
-    </span>
-    <span class="numbers" aria-hidden="true">
-      {{ i18n.decimal(best()) }} <span>≥ {{ i18n.decimal(min()) }}</span>
     </span>
   `,
   styles: `
     :host {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding-top: 14px;
+      display: grid;
+      gap: var(--space-3);
+      padding: var(--space-4) 0 var(--space-2);
       border-top: 1px solid var(--line-soft);
     }
-    .label {
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-1) var(--space-4);
       color: var(--muted);
       font-size: 13px;
     }
+    .summary strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+    .match strong {
+      margin-right: var(--space-1);
+      font-size: 32px;
+      line-height: 1;
+    }
+    .minimum strong {
+      margin-left: var(--space-1);
+    }
     .track {
-      flex: 1;
       position: relative;
-      height: 6px;
+      height: var(--space-3);
       border-radius: var(--radius-pill);
       background: var(--track);
     }
@@ -46,26 +66,11 @@ import { I18nService } from '../../core/i18n/i18n.service';
     }
     .tau {
       position: absolute;
-      top: -5px;
+      inset-block: calc(-1 * var(--space-1));
       width: 2px;
-      height: 16px;
-      border-radius: 2px;
+      transform: translateX(-50%);
+      border-radius: var(--radius-pill);
       background: var(--text);
-    }
-    .tau-label {
-      position: absolute;
-      top: 14px;
-      transform: translateX(-40%);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--faint);
-    }
-    .numbers {
-      font-family: var(--font-mono);
-      font-size: 13px;
-    }
-    .numbers span {
-      color: var(--faint);
     }
     @keyframes grow {
       from {
