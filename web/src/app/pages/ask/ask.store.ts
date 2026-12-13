@@ -39,6 +39,9 @@ export class AskStore {
     return q.length > 0 && q.length <= MAX_QUESTION;
   });
   readonly citedCount = computed(() => this.response()?.refs.filter((r) => r.cited).length ?? 0);
+  readonly hasRerank = computed(
+    () => this.response()?.refs.some((r) => r.rerankScore !== null) ?? false,
+  );
   readonly maxLexical = computed(() =>
     Math.max(0, ...(this.response()?.refs ?? []).map((r) => r.lexicalScore ?? 0)),
   );

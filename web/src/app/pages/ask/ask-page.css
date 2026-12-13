@@ -336,6 +336,10 @@ kbd {
   background: var(--lex);
 }
 
+.legend .rerank {
+  background: var(--accent);
+}
+
 .skeleton-card {
   align-items: flex-start;
 }

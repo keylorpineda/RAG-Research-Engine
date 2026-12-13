@@ -151,6 +151,9 @@
               <span class="legend">
                 <span><i class="dense"></i>{{ t().similarity }}</span>
                 <span><i class="lex"></i>{{ t().keywords }}</span>
+                @if (store.hasRerank()) {
+                  <span><i class="rerank"></i>{{ t().rerank }}</span>
+                }
               </span>
             </div>
             @for (ref of r.refs; track ref.n; let i = $index) {
@@ -158,6 +161,7 @@
                 class="rise"
                 [style.animation-delay]="i * 0.06 + 's'"
                 [ref]="ref"
+                [collapseUncited]="true"
                 [maxLexical]="store.maxLexical()"
                 [active]="store.active() === ref.n"
                 [dim]="store.active() !== null && store.active() !== ref.n"
