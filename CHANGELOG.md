@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-22
+
 ### Changed
 
 - The answer view shows the best match and the minimum needed to answer as large figures;
@@ -14,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the rerank score is in the legend.
 - The refusal card has a larger gauge and, when uploads are off, offers the Library instead of
   adding a document.
+- Python dependencies: fastapi 0.168.3, python-multipart 0.0.37, fastembed 0.10.0, mypy 2.5.0
+  and ruff 0.17.8 (#116).
+- Web dependencies: Angular 22.3.4 and the lint, format and test tooling (#116).
 
 ### Fixed
 
@@ -222,7 +227,8 @@ python -m app.worker      # start at least one worker
 First prototype: FastAPI, Postgres with JSONB vectors, Cohere embeddings, Groq answers and the
 CustomTkinter desktop client.
 
-[Unreleased]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.2...develop
+[Unreleased]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.4.0...develop
+[2.4.0]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.2...v2.4.0
 [2.3.2]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.1...v2.3.2
 [2.3.1]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/keylorpineda/RAG-Research-Engine/compare/v2.2.3...v2.3.0
