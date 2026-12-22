@@ -181,6 +181,37 @@ MiniLM, 1,000-character chunks, translations by `openai/gpt-oss-120b` on Groq
 **Reproduce.** `EVAL_DATABASE_URL=... uv run python -m eval.run --translate --tag minilm-translation`
 (needs `GROQ_API_KEY`).
 
+## Generated answers
+
+Retrieval metrics stop at the passages. `--answers` also runs every question through the full
+answering path (retrieve, gate, model, citation check) and measures what comes out. No results
+are published here yet.
+
+- **Citation precision**: cited passages that contain the evidence quote / cited passages, over
+  answered answerable questions. A passage can support an answer without holding the exact quote,
+  so this is a lower bound.
+- **Citation recall**: share of answered answerable questions that cite at least one passage with
+  the evidence.
+- **Faithfulness**: share of answer sentences supported by the passages the answer cites. An
+  answer with no citations scores 0 on all its sentences.
+- **End-to-end abstention**: questions refused by the gate and by the model (`NO_ANSWER`), for
+  answerable and unanswerable questions.
+
+The first two are computed from the evidence quotes. Faithfulness needs a judge: a second model
+(`--judge-model`), different from the one that writes, sees only the cited passages and the
+numbered sentences and replies true or false for each. Its prompt is `JUDGE_PROMPT` in
+[`eval/answers.py`](../eval/answers.py). A reply without a verdict for every sentence is discarded
+and counted in `unjudged_answers`. A judge can be wrong, so its verdicts need a manual spot-check
+before the number is quoted; every sentence and verdict is saved in the report under
+`answers.records`.
+
+**Reproduce.** Needs `GROQ_API_KEY`. Calls are paced for Groq's free tier, and replies are cached
+in `eval/.cache/`, so an interrupted run resumes where it stopped.
+
+```bash
+EVAL_DATABASE_URL=... uv run python -m eval.run --answers --tag answers
+```
+
 ## Vector search latency
 
 How long it takes to find the 10 nearest chunks to a question, by corpus size.
