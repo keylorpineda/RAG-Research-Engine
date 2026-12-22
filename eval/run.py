@@ -1,10 +1,12 @@
-"""Retrieval benchmark: ingests the PEP corpus with the real pipeline and measures every mode.
+"""Retrieval and answer benchmark using the real pipeline and the PEP corpus.
 
     EVAL_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/rag_eval \\
-        uv run python -m eval.run [--rerank] [--write-baseline] [--check]
+        uv run python -m eval.run [--rerank] [--answers] [--write-baseline] [--check]
 
 The database is wiped and rebuilt: its name must contain "eval", "test" or "bench".
-Embeddings default to the local model, so no API key is needed.
+Embeddings default to the local model, so retrieval alone needs no API key.
+With --answers, a separate Groq judge grades generated answers against their cited passages.
+Model replies are cached so interrupted runs can resume.
 
 Metrics (answerable questions, k = 10 candidates):
 - Recall@k: share of questions with a relevant chunk in the top k.
@@ -39,19 +41,25 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.answering.service import AnswerOptions
 from app.core.config import Settings, settings
 from app.ingestion.pipeline import ingest_document
 from app.models.models import Document, DocumentStatus
 from app.providers.embeddings import EmbeddingProvider, get_embedding_provider
-from app.providers.llm import get_llm
+from app.providers.llm import GroqLLM, get_llm
+from app.providers.ratelimit import TokenBudget
 from app.providers.rerank import Reranker, build_reranker
 from app.retrieval.retriever import RetrievalMode, retrieve
 from app.retrieval.translation import QueryTranslator
+from eval import answers
 from eval.corpus import PEPS_COMMIT, fetch
+from eval.llm_cache import CachedLLM
 
 ROOT = Path(__file__).parent
 QUESTIONS = ROOT / "questions.jsonl"
 RESULTS = ROOT / "results"
+CACHE = ROOT / ".cache"
+LLM_TOKENS_PER_MINUTE = 7500
 K = 10
 RECALL_AT = (1, 5, 10)
 REGRESSION_TOLERANCE = 0.03
@@ -283,6 +291,8 @@ def markdown(report: dict[str, Any]) -> str:
         f"\nSuggested threshold: **{s['threshold']:.2f}** (balanced accuracy "
         f"{s['balanced_accuracy']:.3f}). Configured: {ab['configured_threshold']:.2f}."
     )
+    if "answers" in report:
+        lines.extend(("", answers.markdown(report["answers"]["summary"])))
     return "\n".join(lines)
 
 
@@ -300,6 +310,40 @@ def check_regression(report: dict[str, Any], baseline: dict[str, Any]) -> list[s
     return failures
 
 
+def evaluate_generated_answers(
+    db: Session,
+    questions: list[Question],
+    relevant: dict[str, set[int]],
+    *,
+    embeddings: EmbeddingProvider,
+    reranker: Reranker | None,
+    judge_model: str,
+) -> dict[str, Any]:
+    """Set up the writer and judge only for the opt-in answer benchmark."""
+    llm = CachedLLM(get_llm(), CACHE, TokenBudget(LLM_TOKENS_PER_MINUTE))
+    judge = CachedLLM(
+        GroqLLM(
+            settings.groq_api_key,
+            judge_model,
+            max_tokens=settings.groq_max_output_tokens,
+            reasoning_effort="none",
+        ),
+        CACHE,
+        TokenBudget(LLM_TOKENS_PER_MINUTE),
+    )
+    result = answers.evaluate_answers(
+        db,
+        questions,
+        relevant,
+        embeddings=embeddings,
+        llm=llm,
+        judge=judge,
+        options=AnswerOptions(min_similarity=settings.abstain_threshold),
+        reranker=reranker,
+    )
+    return {"model": llm.name, "judge": judge.name, **result}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--rerank", action="store_true", help="also run hybrid + Cohere rerank")
@@ -308,6 +352,8 @@ def main() -> int:
         action="store_true",
         help="also run lexical and hybrid with translated questions (needs the LLM)",
     )
+    parser.add_argument("--answers", action="store_true", help="also evaluate generated answers")
+    parser.add_argument("--judge-model", default="qwen/qwen3.8-27b", help="Groq model for judging")
     parser.add_argument("--write-baseline", action="store_true")
     parser.add_argument("--check", action="store_true", help="fail on regression vs baseline")
     parser.add_argument("--tag", help="also save the report as results/<tag>.json")
@@ -331,6 +377,7 @@ def main() -> int:
                 db, answerable, relevant=relevant, mode=mode, embeddings=embeddings, reranker=None
             )
             print(f"{mode.value}: {modes[mode.value]['all']}", flush=True)
+        reranker = None
         if args.rerank:
             reranker = build_reranker(Settings(rerank_provider="cohere"))
             modes["hybrid+rerank"] = evaluate_mode(
@@ -356,6 +403,16 @@ def main() -> int:
                 )
                 print(f"{mode.value}+translation: {modes[f'{mode.value}+translation']['all']}")
         abstention = abstention_sweep(db, questions, embeddings)
+        answer_report = None
+        if args.answers:
+            answer_report = evaluate_generated_answers(
+                db,
+                questions,
+                relevant,
+                embeddings=embeddings,
+                reranker=reranker,
+                judge_model=args.judge_model,
+            )
 
     report = {
         "corpus": {"peps_commit": PEPS_COMMIT, "documents": 26, **ingestion},
@@ -375,6 +432,8 @@ def main() -> int:
         "modes": modes,
         "abstention": abstention,
     }
+    if answer_report is not None:
+        report["answers"] = answer_report
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "latest.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
     table = markdown(report)

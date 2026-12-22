@@ -52,3 +52,4 @@ htmlcov/
 eval/corpus/
 eval/results/latest.*
 .cache/
+eval/.cache/
